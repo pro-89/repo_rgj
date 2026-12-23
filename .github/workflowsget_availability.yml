@@ -1,0 +1,68 @@
+name: RegioJet Availability
+
+on:
+  schedule:
+    - cron: '29 6 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '29 10 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '29 14 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '26 17 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '24 7 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '17 10 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '17 13 * * *'
+      timezone: 'Europe/Vienna'
+    - cron: '17 17 * * *'
+      timezone: 'Europe/Vienna'
+
+  workflow_dispatch:
+    inputs:
+      train_id:
+        description: 'Zugnummer'
+        required: true
+        default: 'RJ1036'
+
+jobs:
+  get_availability:
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_NEONDB: ${{ secrets.SECRET_NEONDB }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests psycopg2-binary
+
+      - name: Determine train
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_TRAIN: ${{ inputs.train_id }}
+        run: |
+          case "$SCHEDULE" in
+            "29 6 * * *")  TRAIN_ID=RJ1030 ;;
+            "29 10 * * *") TRAIN_ID=RJ1032 ;;
+            "29 14 * * *") TRAIN_ID=RJ1034 ;;
+            "26 17 * * *") TRAIN_ID=RJ1036 ;;
+            "24 7 * * *")  TRAIN_ID=RJ1065 ;;
+            "17 10 * * *") TRAIN_ID=RJ1031 ;;
+            "17 13 * * *") TRAIN_ID=RJ1033 ;;
+            "17 17 * * *") TRAIN_ID=RJ1035 ;;
+            *) TRAIN_ID="$MANUAL_TRAIN" ;;
+          esac
+
+          echo "TRAIN_ID=$TRAIN_ID" >> "$GITHUB_ENV"
+
+      - name: Get availability
+        run: python get_availability.py "$TRAIN_ID"
