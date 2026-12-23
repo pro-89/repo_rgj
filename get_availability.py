@@ -39,13 +39,13 @@ try:
         cur.execute(
             """
             SELECT
-                connection_id,
+                train_id,
                 station_from_id,
                 station_to_id,
                 departure,
                 arrival
             FROM vault.trains
-            WHERE connection_id = %s
+            WHERE train_id = %s
             """,
             (TRAIN_NR,)
         )
@@ -57,7 +57,7 @@ try:
 
         for train in trains:
 
-            connection_id, station_from, station_to, departure, arrival = train
+            train_id, station_from, station_to, departure, arrival = train
 
             params = {
                 "fromLocationId": station_from,
@@ -126,7 +126,7 @@ try:
                     INSERT INTO stage.availability (
                         request_id,
                         request_ts,
-                        connection_id,
+                        train_id,
                         seats_free
                     )
                     VALUES (%s, %s, %s, %s)
@@ -134,7 +134,7 @@ try:
                     (
                         request_id,
                         request_ts,
-                        connection_id,
+                        train_id,
                         seats_free
                     )
                 )
@@ -143,7 +143,7 @@ try:
 
                 print(
                     f"{request_ts} | "
-                    f"{connection_id} | "
+                    f"{train_id} | "
                     f"Freie Plätze: {seats_free}"
                 )
 
