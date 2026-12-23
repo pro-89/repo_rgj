@@ -22,7 +22,7 @@ for country in response.json():
             for station in city.get("stations", []):
                 print(
                     f"{station['id']};"
+                    f"{station['name']};"                    
                     f"{city['name']};"
-                    f"{station['name']};"
                     f"{country_name}"
                 )
