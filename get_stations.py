@@ -8,7 +8,7 @@ import requests
 import psycopg2
 from psycopg2.extras import execute_values
 
-DATABASE_URL = os.environ["secret_neondb"]
+DATABASE_URL = os.environ["SECRET_NEONDB"]
 
 url = "https://brn-ybus-pubapi.sa.cz/restapi/consts/locations"
 
