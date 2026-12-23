@@ -35,7 +35,7 @@ cities = {
 
 rows = []
 
-print("connection_id;station_from_id;station_to_id;departure;arrival")
+print("train_id;station_from_id;station_to_id;departure;arrival")
 
 for from_city, to_city in ROUTES:
 
@@ -70,7 +70,7 @@ for from_city, to_city in ROUTES:
         if departure.strftime("%Y-%m-%d") != REISEDATUM:
             continue
 
-        connection_id = None
+        train_id = None
 
         try:
 
@@ -94,7 +94,7 @@ for from_city, to_city in ROUTES:
                 if code:
                     train_numbers.append(code.replace(" ", ""))
 
-            connection_id = ", ".join(
+            train_id = ", ".join(
                 dict.fromkeys(train_numbers)
             ) or None
 
@@ -103,11 +103,11 @@ for from_city, to_city in ROUTES:
             print(f"Zugnummer nicht abrufbar: {error}")
 
         # Verbindungen ohne Zugnummer überspringen
-        if not connection_id:
+        if not train_id:
             continue
 
         row = (
-            connection_id,
+            train_id,
             route["departureStationId"],
             route["arrivalStationId"],
             departure.strftime("%H:%M:%S"),
@@ -135,7 +135,7 @@ if rows:
                 cur,
                 """
                 INSERT INTO stage.trains (
-                    connection_id,
+                    train_id,
                     station_from_id,
                     station_to_id,
                     departure,
